@@ -156,15 +156,16 @@ function UsersPage() {
                         <AvatarImage src={user.image} />
                         <AvatarFallback>
                           {(
-                            user.name?.[0] ??
-                            user.email?.[0] ??
-                            "U"
+                            (user.firstName?.[0] ?? "") +
+                            (user.lastName?.[0] ?? user.email?.[0] ?? "")
                           ).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <div>
                         <div className="font-medium">
-                          {user.name ?? "Unnamed"}
+                          {[user.firstName, user.lastName]
+                            .filter(Boolean)
+                            .join(" ") || user.email}
                         </div>
                         {user.email && (
                           <div className="text-sm text-muted-foreground flex items-center gap-1">

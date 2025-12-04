@@ -9,11 +9,12 @@
  */
 
 import type * as _shared_auth from "../_shared/auth.js";
+import type * as _shared_env from "../_shared/env.js";
 import type * as _shared_permissions from "../_shared/permissions.js";
-import type * as _shared_workos from "../_shared/workos.js";
+import type * as auth from "../auth.js";
 import type * as domains_todos_api from "../domains/todos/api.js";
+import type * as domains_users_actions from "../domains/users/actions.js";
 import type * as domains_users_api from "../domains/users/api.js";
-import type * as domains_users_webhooks from "../domains/users/webhooks.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
 
@@ -25,11 +26,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "_shared/auth": typeof _shared_auth;
+  "_shared/env": typeof _shared_env;
   "_shared/permissions": typeof _shared_permissions;
-  "_shared/workos": typeof _shared_workos;
+  auth: typeof auth;
   "domains/todos/api": typeof domains_todos_api;
+  "domains/users/actions": typeof domains_users_actions;
   "domains/users/api": typeof domains_users_api;
-  "domains/users/webhooks": typeof domains_users_webhooks;
   healthCheck: typeof healthCheck;
   http: typeof http;
 }>;
@@ -61,6 +63,43 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
+  workOSAuthKit: {
+    lib: {
+      enqueueWebhookEvent: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          apiKey: string;
+          event: string;
+          eventId: string;
+          eventTypes?: Array<string>;
+          logLevel?: "DEBUG";
+          onEventHandle?: string;
+          updatedAt?: string;
+        },
+        any
+      >;
+      getAuthUser: FunctionReference<
+        "query",
+        "internal",
+        { id: string },
+        {
+          createdAt: string;
+          email: string;
+          emailVerified: boolean;
+          externalId?: null | string;
+          firstName?: null | string;
+          id: string;
+          lastName?: null | string;
+          lastSignInAt?: null | string;
+          locale?: null | string;
+          metadata: Record<string, any>;
+          profilePictureUrl?: null | string;
+          updatedAt: string;
+        } | null
+      >;
+    };
+  };
   resend: {
     lib: {
       cancelEmail: FunctionReference<

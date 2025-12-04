@@ -15,12 +15,13 @@
   "description": "",
   "devDependencies": {
     "@acme/typescript-config": "workspace:*",
-    "npm-run-all2": "catalog:",
     "@types/node": "catalog:",
+    "npm-run-all2": "catalog:",
     "typescript": "catalog:"
   },
   "dependencies": {
     "@convex-dev/resend": "catalog:",
+    "@convex-dev/workos-authkit": "^0.1.4",
     "@workos-inc/node": "^7.74.2",
     "convex": "catalog:"
   }
