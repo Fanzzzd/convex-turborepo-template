@@ -17,7 +17,10 @@ export function getDefaultPath(
   }
 
   // Route priority order - first match wins
-  const routes: Array<{ subject: string; path: Exclude<DefaultPath, "/login"> }> = [
+  const routes: Array<{
+    subject: string;
+    path: Exclude<DefaultPath, "/login">;
+  }> = [
     { subject: "users", path: "/users" },
     { subject: "todo", path: "/todo" },
   ];
@@ -28,4 +31,3 @@ export function getDefaultPath(
 
   return "/login";
 }
-

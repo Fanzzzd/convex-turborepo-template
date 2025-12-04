@@ -7,9 +7,10 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
 } from "./ui/navigation-menu";
+import { UserMenu } from "./user-menu";
 
 export default function Header() {
-  const { isAuthenticated, can, signOut } = useAuth();
+  const { isAuthenticated, currentUser, can, signOut } = useAuth();
 
   const handleSignOut = async () => {
     await signOut();
@@ -39,10 +40,8 @@ export default function Header() {
           </NavigationMenuList>
         </NavigationMenu>
         <div className="flex items-center gap-2">
-          {isAuthenticated ? (
-            <Button variant="outline" onClick={handleSignOut}>
-              Sign Out
-            </Button>
+          {isAuthenticated && currentUser ? (
+            <UserMenu user={currentUser} onSignOut={handleSignOut} />
           ) : (
             <Link to="/login">
               <Button variant="default">Sign In</Button>

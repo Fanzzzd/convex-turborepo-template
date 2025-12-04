@@ -14,7 +14,9 @@ export const tables = {
     tokenIdentifier: v.string(),
     // workosUserId = identity.subject, used for webhook sync
     workosUserId: v.optional(v.string()),
-    name: v.optional(v.string()),
+    // User profile fields (matching WorkOS structure)
+    firstName: v.string(),
+    lastName: v.string(),
     image: v.optional(v.string()),
     email: v.optional(v.string()),
     role: v.optional(userRoleValues),

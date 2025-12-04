@@ -43,4 +43,3 @@ export const env = {
     return getRequiredEnv("WORKOS_WEBHOOK_SECRET");
   },
 } as const;
-

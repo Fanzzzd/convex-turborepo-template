@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { internal } from "../../_generated/api";
 import type { QueryCtx } from "../../_generated/server";
 import { mutation, query } from "../../_generated/server";
 import {
@@ -72,16 +73,22 @@ export const store = mutation({
     if (!identity) throw new ConvexError("Not authenticated");
 
     // JWT claims (configured in WorkOS JWT Template)
+    // WorkOS provides givenName (firstName) and familyName (lastName) separately
     const {
       tokenIdentifier,
       subject: workosUserId,
-      name,
+      givenName,
+      familyName,
       email,
       pictureUrl,
       updatedAt,
     } = identity;
     const workosUpdatedAt =
       typeof updatedAt === "number" ? updatedAt : Date.now();
+
+    // Use givenName/familyName from JWT (required in WorkOS)
+    const firstName = typeof givenName === "string" ? givenName : "";
+    const lastName = typeof familyName === "string" ? familyName : "";
 
     const user = await userByToken(ctx, tokenIdentifier);
 
@@ -95,7 +102,9 @@ export const store = mutation({
       const updates: Record<string, string | number | undefined> = {};
       if (workosUserId && user.workosUserId !== workosUserId)
         updates.workosUserId = workosUserId;
-      if (name && user.name !== name) updates.name = name;
+      if (firstName && user.firstName !== firstName)
+        updates.firstName = firstName;
+      if (lastName && user.lastName !== lastName) updates.lastName = lastName;
       if (email && user.email !== email) updates.email = email;
       if (pictureUrl && user.image !== pictureUrl) updates.image = pictureUrl;
       updates.workosUpdatedAt = workosUpdatedAt;
@@ -111,7 +120,8 @@ export const store = mutation({
     return ctx.db.insert("users", {
       tokenIdentifier,
       workosUserId: workosUserId ?? undefined,
-      name: name ?? undefined,
+      firstName,
+      lastName,
       email: email ?? undefined,
       image: pictureUrl ?? undefined,
       role: isFirst ? UserRole.ADMIN : UserRole.USER,
@@ -165,5 +175,48 @@ export const remove = mutation({
     const me = await requireAbility(ctx, "write", "users");
     if (me._id === userId) throw new ConvexError("Cannot delete yourself");
     await ctx.db.delete(userId);
+  },
+});
+
+// =============================================================================
+// User Self-Service API
+// =============================================================================
+
+/** Update current user's profile and sync to WorkOS */
+export const updateProfile = mutation({
+  args: {
+    firstName: v.string(),
+    lastName: v.string(),
+  },
+  handler: async (ctx, { firstName, lastName }) => {
+    const user = await getCurrentUserOrThrow(ctx);
+
+    const trimmedFirstName = firstName.trim();
+    const trimmedLastName = lastName.trim();
+
+    // Only update if values changed
+    if (
+      user.firstName !== trimmedFirstName ||
+      user.lastName !== trimmedLastName
+    ) {
+      await ctx.db.patch(user._id, {
+        firstName: trimmedFirstName,
+        lastName: trimmedLastName,
+      });
+
+      // Sync to WorkOS if user has workosUserId
+      if (user.workosUserId) {
+        await ctx.scheduler.runAfter(
+          0,
+          internal.domains.users.actions.syncProfileToWorkOS,
+          {
+            workosUserId: user.workosUserId,
+            firstName: trimmedFirstName,
+            lastName: trimmedLastName,
+          }
+        );
+      }
+    }
+    return user._id;
   },
 });
